@@ -280,3 +280,33 @@ def test_frontend_version_matches_manifest():
     import json, pathlib
     base = pathlib.Path(__file__).resolve().parents[1] / "custom_components" / "utility_costs"
     assert json.loads((base / "frontend" / "version.json").read_text())["version"] == json.loads((base / "manifest.json").read_text())["version"]
+
+
+def test_measured_saving_from_pump_heat():
+    """Like the EV project: gas avoided = heat the pumps gave (metered el x COP) / boiler,
+    not the degree-day baseline minus the real gas (that baseline misses comfort changes)."""
+    start = date(2024, 1, 1)
+    days_ = [start + timedelta(i) for i in range(30)]
+    temps = {d.isoformat(): 3.5 for d in days_}      # COP 3.5 for both devices (scaled by SCOP)
+    # after the switch the house is warmer, so the real gas barely falls (6 -> 5.5)
+    gas = {d.isoformat(): (6.0 if i < 20 else 5.5) for i, d in enumerate(days_)}
+    house = {d.isoformat(): (17.0 if i < 20 else 37.0) for i, d in enumerate(days_)}
+    sw = days_[20]
+    r = rule(switch_date=sw.isoformat(), losses_pct=10, el_base_days=14,
+             devices=[{"name": "A", "kw": 3, "scop": 4.2, "min_temp": -25}])
+    res = roi.roi({"start_date": "2024-01-01", "rules": [r]}, [], TAR,
+                  {"h": {"all": gas, "temp": temps, "house": house}}, days_[-1] + timedelta(1))
+    v = res["months"][0]["rules"]["h"]
+    el = 20.0 * 10 * 1.1                              # metered pump electricity + 10 % losses
+    heat = 20.0 * 10 * 3.5                            # heat from the metered electricity
+    avoided = heat / (11 * 0.9)
+    assert abs(v["m_el"] - el) < 0.01
+    assert abs(v["m_base"] - (5.5 * 10 + avoided)) < 0.01
+    assert abs(v["m_fit_base"] - 60.0) < 0.01         # degree-day baseline kept for comparison
+    pel = 0.6 * 0.9 + 1.2 * 0.1
+    assert abs(v["saved"] - (avoided * 3.6 - el * pel)) < 0.05
+    assert v["saved"] > 0
+    # the old method (baseline - real gas) would show a loss here
+    old = roi.roi({"start_date": "2024-01-01", "rules": [{**r, "measured_method": "baseline"}]}, [], TAR,
+                  {"h": {"all": gas, "temp": temps, "house": house}}, days_[-1] + timedelta(1))
+    assert old["months"][0]["rules"]["h"]["saved"] < 0

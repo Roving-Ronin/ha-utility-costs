@@ -31,11 +31,17 @@ Ciepła woda i opłata stała za gaz zostają bez zmian, bo kocioł dalej grzeje
 
 Po dacie **„Klimatyzatory grzeją od”** wynik przestaje być symulacją i staje się **pomiarem**:
 
-- *gaz bez klimatyzatorów* pochodzi z modelu stopniodni, dopasowanego do dni sprzed tej daty:
-  `gaz/dobę = k × max(0, 15 °C − T)`;
-- *zaoszczędzony gaz* to ta wartość minus gaz faktycznie spalony (z licznika na ogrzewanie);
 - *prąd klimatyzatorów* pochodzi z licznika domu: nadwyżka ponad średnie zużycie sprzed przejścia, po odjęciu
-  osobno mierzonych odbiorników. Gdy licznika domu nie ma, prąd jest liczony z modelu COP.
+  osobno mierzonych odbiorników (albo z licznika każdego urządzenia);
+- *zaoszczędzony gaz* to gaz, który kocioł spaliłby, żeby dać tyle ciepła, ile dały klimatyzatory – tak samo jak
+  paliwo zaoszczędzone przez auto elektryczne: `ciepło = prąd klimatyzatorów (bez dodatkowych strat) × COP przy
+  temperaturze dnia`, `zaoszczędzony gaz = ciepło ÷ (kWh na m³ × sprawność kotła)`;
+- *gaz bez klimatyzatorów* to gaz faktycznie spalony plus gaz zaoszczędzony.
+
+Model stopniodni dopasowany do dni sprzed przejścia (`gaz/dobę = k × max(0, 15 °C − T)`) jest dalej pokazany w
+karcie porównania, ale tylko dla porównania: nie wie, że przy tanim grzaniu dom jest zwykle cieplejszy, więc
+„model minus gaz spalony” potrafi pokazać stratę, choć klimatyzatory dały dużo ciepła. Bez licznika domu ani
+urządzenia nie ma zmierzonego prądu – wtedy oszczędność liczy się z tego modelu (jak przed 0.9.6).
 
 ## Czego potrzebujesz
 
@@ -276,7 +282,7 @@ Na telefonie widok jest w jednej kolumnie:
 - **Dodanie urządzenia prawie nie zmienia wyniku.** To celowe. Wynik zależy od **udziału**, a urządzenia dzielą
   między siebie ciepło według mocy. Więcej urządzeń poprawia COP i wydłużają pracę w mrozy, ale nie zwiększają
   udziału. Udział ustaw realnie: pomieszczenia bez klimatyzatora, np. łazienki, zostają na piecu.
-- **Model stopniodni z małej liczby dni** jest przybliżony. Z każdym tygodniem przed datą przejścia jest dokładniejszy.
+- **Model stopniodni z małej liczby dni** jest przybliżony. Z każdym tygodniem przed datą przejścia jest dokładniejszy. Przy liczniku prądu służy tylko do porównania.
 - **Dzień przejścia jest mieszany.** Jako datę najlepiej podać następny dzień.
 - **Pomiar prądu ma szum dzienny,** czyli rozrzut średniej (± w karcie porównania). Patrz na tydzień i miesiąc,
   nie na pojedynczy dzień.

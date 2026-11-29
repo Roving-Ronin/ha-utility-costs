@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.9.6
+- Heat pump, measured period: the gas saved is now the gas the boiler would have burnt for the heat the pumps really gave – metered pump electricity (without the extra losses) × COP at the day's temperature ÷ (kWh per unit × boiler efficiency) – the same way the EV project counts the fuel not bought. Before, it was a degree-day baseline from the days before the switch minus the gas burnt, which showed a loss when the house was simply kept warmer once heating got cheap. "Gas without pumps" is now the gas burnt plus the gas saved. The degree-day model stays in the comparison card for reference; without any electricity meter the saving still uses it. The old method can be forced per rule with `measured_method: baseline`.
+
 ## 0.9.5
 - Start-up refreshes (summaries after 60 s, payback after 90 s, notifications after 120 s) use `async_call_later` and are cancelled when the integration unloads, together with the pending debounced refreshes – a reload shortly after start no longer runs them against the old store and caches (thanks to the HACS review).
 

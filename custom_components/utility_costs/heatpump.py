@@ -210,6 +210,32 @@ def measured_day(rule: dict, actual: float, temp: float, k: float) -> dict[str, 
     return {"base": base, "gas": avoided, "heat": heat, "el": el, "dev": dev}
 
 
+def mix_cop(rule: dict, temp: float) -> float:
+    """COP of all working units at a temperature, weighted by their power."""
+    cop_pct = _num(rule.get("cop_pct"), 100.0)
+    devs = [d for d in rule.get("devices") or [] if _num(d.get("kw"), 0) > 0 and temp >= _num(d.get("min_temp"), -15.0)]
+    if not devs:
+        return cop_at(temp, COP_REF_SCOP, cop_pct)
+    kw = sum(_num(d.get("kw"), 0) for d in devs)
+    return sum(_num(d.get("kw"), 0) * cop_at(temp, _num(d.get("scop"), COP_REF_SCOP), cop_pct) for d in devs) / kw
+
+
+def heat_from_el(rule: dict, actual: float, el: float, temp: float) -> dict[str, float]:
+    """Gas avoided from the measured pump electricity (like fuel avoided by an EV).
+
+    The heat the pumps delivered (electricity without the extra losses x COP
+    at the day's temperature) is what the boiler would have had to make, so
+    the gas avoided is that heat / (kWh per unit x boiler efficiency). The
+    gas the house would have burnt is the real gas plus the gas avoided.
+    """
+    kwh_unit = _num(rule.get("kwh_per_unit"), 11.0)
+    eff = _num(rule.get("boiler_eff_pct"), 90.0) / 100
+    loss = 1 + _num(rule.get("losses_pct"), 0.0) / 100
+    heat = max(el, 0.0) / loss * mix_cop(rule, temp)
+    gas = heat / (kwh_unit * eff) if kwh_unit > 0 and eff > 0 else 0.0
+    return {"base": max(actual, 0.0) + gas, "gas": gas, "heat": heat}
+
+
 def house_net(house: dict[str, float], exclude: dict[str, float], d: date) -> float | None:
     """House consumption of a day minus separately metered loads (EV charger, water heater)."""
     v = house.get(d.isoformat())

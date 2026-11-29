@@ -30,11 +30,17 @@ Hot water and the gas fixed fee stay the same, because the boiler still heats wa
 
 After the **"Pumps heat since"** date the result is no longer simulated but **measured**:
 
-- *gas without pumps* comes from a degree-day model fitted on the days before that date:
-  `gas/day = k × max(0, 15 °C − T)`;
-- *gas saved* is that value minus the gas actually burnt (heating meter);
 - *pump electricity* comes from the house meter: consumption above the average before the switch, minus separately
-  metered loads. Without a house meter the COP model is used.
+  metered loads (or from the meter of each unit);
+- *gas saved* is the gas the boiler would have burnt to give the heat the pumps gave – the same idea as the fuel an
+  electric car saves: `heat = pump electricity (without the extra losses) × COP at the day's temperature`,
+  `gas saved = heat ÷ (kWh per unit × boiler efficiency)`;
+- *gas without pumps* is the gas actually burnt plus the gas saved.
+
+A degree-day model fitted on the days before the switch (`gas/day = k × max(0, 15 °C − T)`) is still shown in the
+comparison card, but only for comparison: it does not know that the house is often kept warmer once heating is
+cheap, so "model minus real gas" can show a loss although the pumps gave plenty of heat. Without a house or unit
+meter there is no measured electricity, and the saving falls back to that model (as before 0.9.6).
 
 ## What you need
 
@@ -273,7 +279,7 @@ On a phone the view is a single column:
 - **Adding a device barely changes the result.** That is intended. The result follows the **share**, and the
   devices split the heat by power. More devices improve COP and frost coverage but do not raise the share. Set the
   share realistically: rooms without a unit, e.g. bathrooms, stay on the boiler.
-- **A degree-day model from few days** is rough. It improves with every week before the switch date.
+- **A degree-day model from few days** is rough. It improves with every week before the switch date. With a meter it is only a comparison.
 - **The switch day is mixed.** Prefer the next day as the date.
 - **Measured electricity has daily noise,** the ± of the average in the comparison card. Look at weeks and months,
   not single days.

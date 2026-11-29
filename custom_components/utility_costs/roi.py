@@ -299,11 +299,17 @@ def history(project: dict, tariffs: list[dict], daily: dict, start: date, end: d
                 elif mel is None and model.get("cal"):
                     m["el"] *= model["cal"]  # model corrected by the devices that have a meter
 
+                fit_base = m["base"]
+                if (mel is not None or dmeas) and r.get("measured_method", "heat") == "heat":
+                    # gas avoided = heat the pumps really gave / boiler; the degree-day
+                    # baseline stays only for comparison (it misses comfort and season changes)
+                    m.update(hp.heat_from_el(r, actual, m["el"], temp))
                 pg, pe1 = unit_price(tariffs, r.get("medium"), r.get("zone") or "all", d)
                 pel, pe2 = el_unit_price(tariffs, r, d)
                 price_est |= pe1 or pe2
                 gas_saved, el_cost = m["gas"] * pg, m["el"] * pel
                 rr0 = row["rules"].setdefault(r["id"], {"qty": 0.0, "saved": 0.0})
+                rr0["m_fit_base"] = rr0.get("m_fit_base", 0.0) + fit_base
                 if r.get("pv_ids"):
                     pvv, pv_ly = hp.pv_day(dd.get("pv") or {}, d)
                     ht = hp.house_total(_groups(dd), d)
