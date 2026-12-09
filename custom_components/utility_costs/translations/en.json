@@ -4,15 +4,15 @@
     "step": {
       "user": {
         "title": "Utility costs",
-        "description": "Register for utility invoices, tariffs and instalments. Media, meters and prices are set later in the Utility costs panel.",
+        "description": "Register for utility invoices, tariffs and installments. Media, meters and prices are set later in the utility costs panel.",
         "data": {
           "currency": "Currency"
         }
       }
     },
     "abort": {
-      "already_configured": "Utility Costs is already set up.",
-      "single_instance_allowed": "Utility Costs is already set up."
+      "already_configured": "Utility Costs are already configured.",
+      "single_instance_allowed": "Utility Costs are already configured."
     }
   },
   "entity": {
@@ -27,7 +27,7 @@
         "name": "Last settlement"
       },
       "next_installment": {
-        "name": "Next instalment"
+        "name": "Next installment"
       },
       "month_cost": {
         "name": "Cost this month"
@@ -40,7 +40,7 @@
   "services": {
     "import_file": {
       "name": "Import from file",
-      "description": "Imports suppliers, tariffs, invoices, instalments, readings and corrections from a JSON file in the configuration folder.",
+      "description": "Imports suppliers, tariffs, invoices, installments, readings and corrections from a JSON file in the configuration folder.",
       "fields": {
         "path": {
           "name": "File path",
@@ -62,7 +62,7 @@
       "fields": {
         "medium": {
           "name": "Medium",
-          "description": "Medium id from settings, e.g. electricity, gas, water."
+          "description": "Medium ID from settings, e.g. electricity, gas, water."
         },
         "period_from": {
           "name": "Period from",
@@ -86,7 +86,7 @@
         },
         "supplier_id": {
           "name": "Supplier id",
-          "description": "Supplier id"
+          "description": "Supplier ID"
         },
         "number": {
           "name": "Invoice number",
